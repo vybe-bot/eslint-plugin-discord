@@ -9,6 +9,7 @@ import type * as ts from 'typescript';
 // the components v2 layout builders that require the IsComponentsV2 message flag
 const V2_BUILDERS = new Set([
     'ContainerBuilder',
+    'CollapsibleBuilder',
     'SectionBuilder',
     'TextDisplayBuilder',
     'MediaGalleryBuilder',
@@ -17,9 +18,23 @@ const V2_BUILDERS = new Set([
     'ThumbnailBuilder'
 ]);
 
+// An action row is v2 only when it holds an overflow menu, which its type argument tells. Discord does
+// not allow a menu next to a select, so a union naming both is the catch-all row type, not a menu row.
+function isOverflowMenuRow(type: ts.Type, checker: ts.TypeChecker): boolean {
+    if (!extendsDjsType(checker, type, 'ActionRowBuilder')) return false;
+    // justified: a generic class instance is a type reference, and getTypeArguments reads [] otherwise
+    const [held] = checker.getTypeArguments(type as ts.TypeReference);
+    if (held === undefined) return false;
+    const members = held.isUnion() ? held.types : [held];
+    return (
+        members.some((member) => extendsDjsType(checker, member, 'OverflowMenuBuilder')) &&
+        !members.some((member) => extendsDjsType(checker, member, 'StringSelectMenuBuilder'))
+    );
+}
+
 // the base-chain walk also catches user subclasses of a v2 builder
 function isV2Type(type: ts.Type, checker: ts.TypeChecker): boolean {
-    return extendsDjsType(checker, type, V2_BUILDERS);
+    return extendsDjsType(checker, type, V2_BUILDERS) || isOverflowMenuRow(type, checker);
 }
 
 function arrayHoldsV2(type: ts.Type | undefined, checker: ts.TypeChecker): boolean {

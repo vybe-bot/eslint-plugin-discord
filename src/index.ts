@@ -13,7 +13,9 @@ import selectMenuMinExceedsMax from './rules/select-menu-min-exceeds-max';
 import validCommandName from './rules/valid-command-name';
 import validCommandDescription from './rules/valid-command-description';
 import validLabelLength from './rules/valid-label-length';
+import validMenuActionItem from './rules/valid-menu-action-item';
 import validTextLength from './rules/valid-text-length';
+import { VERSION } from './version';
 
 import type { TSESLint } from '@typescript-eslint/utils';
 import * as tseslintParser from '@typescript-eslint/parser';
@@ -34,11 +36,12 @@ const rules = {
     'valid-command-name': validCommandName,
     'valid-command-description': validCommandDescription,
     'valid-label-length': validLabelLength,
+    'valid-menu-action-item': validMenuActionItem,
     'valid-text-length': validTextLength
 } satisfies Record<string, TSESLint.RuleModule<string, readonly unknown[]>>;
 
 const plugin: TSESLint.FlatConfig.Plugin = {
-    meta: { name: '@vybebot/eslint-plugin-discord', version: '1.2.0' },
+    meta: { name: '@vybebot/eslint-plugin-discord', version: VERSION },
     rules
 };
 

@@ -84,6 +84,21 @@ ruleTester.run('no-discord-limit-exceeded', rule, {
         dedent`
             import { ModalBuilder } from 'discord.js';
             new ModalBuilder().addLabelComponents({}, {}, {}, {}, {});
+        `,
+        // a collapsible exactly at its cap of 10
+        dedent`
+            import { CollapsibleBuilder } from 'discord.js';
+            new CollapsibleBuilder().addItems([${objs(10)}]);
+        `,
+        // an overflow menu group exactly at its cap of 8
+        dedent`
+            import { OverflowMenuGroupBuilder } from 'discord.js';
+            new OverflowMenuGroupBuilder().addComponents([${objs(8)}]);
+        `,
+        // a media gallery also has addItems, but no cap of 10 here
+        dedent`
+            import { MediaGalleryBuilder } from 'discord.js';
+            new MediaGalleryBuilder().addItems([${objs(12)}]);
         `
     ],
     invalid: [
@@ -304,6 +319,48 @@ ruleTester.run('no-discord-limit-exceeded', rule, {
             code: dedent`
                 import { SlashCommandNumberOption } from 'discord.js';
                 new SlashCommandNumberOption().setChoices([${objs(26)}]);
+            `,
+            errors: [{ messageId: 'tooMany' }]
+        },
+        // collapsible items over cap, across two calls
+        {
+            code: dedent`
+                import { CollapsibleBuilder } from 'discord.js';
+                new CollapsibleBuilder().addItems([${objs(6)}]).addItems([${objs(5)}]);
+            `,
+            errors: [{ messageId: 'tooMany' }]
+        },
+        // overflow menu groups over cap
+        {
+            code: dedent`
+                import { OverflowMenuBuilder } from 'discord.js';
+                new OverflowMenuBuilder().addGroups([${objs(9)}]);
+            `,
+            errors: [{ messageId: 'tooMany' }]
+        },
+        // overflow menu items over cap
+        {
+            code: dedent`
+                import { OverflowMenuGroupBuilder } from 'discord.js';
+                new OverflowMenuGroupBuilder().addComponents([${objs(9)}]);
+            `,
+            errors: [{ messageId: 'tooMany' }]
+        },
+        // file types over cap
+        {
+            code: dedent`
+                import { FileUploadBuilder } from 'discord.js';
+                new FileUploadBuilder().setFileTypes('.a', '.b', '.c', '.d', '.e', '.f', '.g', '.h', '.i', '.j', '.k');
+            `,
+            errors: [{ messageId: 'tooMany' }]
+        },
+        // attachment option file types over cap, across two calls
+        {
+            code: dedent`
+                import { SlashCommandAttachmentOption } from 'discord.js';
+                new SlashCommandAttachmentOption()
+                    .setFileTypes('.a', '.b', '.c', '.d', '.e', '.f')
+                    .addFileTypes('.g', '.h', '.i', '.j', '.k');
             `,
             errors: [{ messageId: 'tooMany' }]
         }

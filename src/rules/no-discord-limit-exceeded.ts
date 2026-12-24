@@ -19,7 +19,8 @@ import type * as ts from 'typescript';
 interface Limit {
     builders: ReadonlySet<string>;
     addMethods: ReadonlySet<string>;
-    setMethod: string;
+    // absent on builders that can only add
+    setMethod?: string;
     dataKey?: string;
     cap: number;
     detail: string;
@@ -57,6 +58,35 @@ const LIMITS: readonly Limit[] = [
         dataKey: 'fields',
         cap: 25,
         detail: 'An embed holds at most 25 fields'
+    },
+    {
+        builders: new Set(['CollapsibleBuilder']),
+        addMethods: new Set(['addItems']),
+        dataKey: 'items',
+        cap: 10,
+        detail: 'A collapsible holds at most 10 items'
+    },
+    {
+        builders: new Set(['OverflowMenuBuilder']),
+        addMethods: new Set(['addGroups']),
+        dataKey: 'groups',
+        cap: 8,
+        detail: 'An overflow menu holds at most 8 groups'
+    },
+    {
+        builders: new Set(['OverflowMenuGroupBuilder']),
+        addMethods: new Set(['addComponents']),
+        dataKey: 'components',
+        cap: 8,
+        detail: 'An overflow menu holds at most 8 items across all groups'
+    },
+    {
+        builders: new Set(['FileUploadBuilder', 'SlashCommandAttachmentOption']),
+        addMethods: new Set(['addFileTypes']),
+        setMethod: 'setFileTypes',
+        dataKey: 'file_types',
+        cap: 10,
+        detail: 'A file upload or attachment option accepts at most 10 file types'
     },
     // the slash option builders take no constructor data
     {
@@ -188,7 +218,7 @@ export default createRule({
             // cheap prefilter, the type lookup below costs the most
             const relevant = LIMITS.some(
                 (limit) =>
-                    methods.has(limit.setMethod) ||
+                    (limit.setMethod !== undefined && methods.has(limit.setMethod)) ||
                     [...limit.addMethods].some((m) => methods.has(m)) ||
                     (rawData !== undefined &&
                         limit.dataKey !== undefined &&

@@ -39,6 +39,13 @@ ruleTester.run('valid-text-length', rule, {
         dedent`
             import { EmbedBuilder } from 'discord.js';
             new EmbedBuilder().addFields({ name: 'Name', value: '${text(1024)}' });
+        `,
+        // new builders exactly at their caps
+        dedent`
+            import { CollapsibleItemBuilder, MenuActionItemBuilder, OverflowMenuGroupBuilder } from 'discord.js';
+            new CollapsibleItemBuilder().setLabel('${text(100)}').setDescription('${text(100)}');
+            new MenuActionItemBuilder().setLabel('${text(80)}').setDescription('${text(100)}');
+            new OverflowMenuGroupBuilder().setLabel('${text(80)}');
         `
     ],
     invalid: [
@@ -100,6 +107,30 @@ ruleTester.run('valid-text-length', rule, {
                 import { TextInputBuilder } from 'discord.js';
                 const LABEL = '${text(46)}';
                 new TextInputBuilder().setLabel(LABEL);
+            `,
+            errors: [{ messageId: 'tooLong' }]
+        },
+        // collapsible item label and description
+        {
+            code: dedent`
+                import { CollapsibleItemBuilder } from 'discord.js';
+                new CollapsibleItemBuilder().setLabel('${text(101)}').setDescription('${text(101)}');
+            `,
+            errors: [{ messageId: 'tooLong' }, { messageId: 'tooLong' }]
+        },
+        // menu action item label and description
+        {
+            code: dedent`
+                import { MenuActionItemBuilder } from 'discord.js';
+                new MenuActionItemBuilder().setLabel('${text(81)}').setDescription('${text(101)}');
+            `,
+            errors: [{ messageId: 'tooLong' }, { messageId: 'tooLong' }]
+        },
+        // overflow menu group label
+        {
+            code: dedent`
+                import { OverflowMenuGroupBuilder } from 'discord.js';
+                new OverflowMenuGroupBuilder().setLabel('${text(81)}');
             `,
             errors: [{ messageId: 'tooLong' }]
         }
