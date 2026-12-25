@@ -9,14 +9,18 @@ import type * as ts from 'typescript';
 // A Components V2 message holds at most 40 components in total, nested ones included.
 const MESSAGE_COMPONENT_CAP = 40;
 
-const CONTAINER_ADD_METHODS = new Set([
+const COMPONENT_ADD_METHODS = new Set([
     'addTextDisplayComponents',
     'addSectionComponents',
     'addSeparatorComponents',
     'addActionRowComponents',
     'addMediaGalleryComponents',
-    'addFileComponents'
+    'addFileComponents',
+    'addCollapsibleComponents'
 ]);
+
+// what sits in a collapsible item counts toward the message's 40 as well
+const COMPONENT_HOLDERS = new Set(['ContainerBuilder', 'CollapsibleItemBuilder']);
 
 const ITERATION_METHODS = new Set(['forEach', 'map', 'flatMap']);
 
@@ -160,11 +164,11 @@ export default createRule({
         type: 'problem',
         docs: {
             description:
-                'Warn when Components V2 items are added to a container for every element of a list with no visible cap, which can exceed the 40-component message limit.'
+                'Warn when Components V2 items are added to a container or collapsible item for every element of a list with no visible cap, which can exceed the 40-component message limit.'
         },
         messages: {
             unbounded:
-                'Components are added to this container for each item of a list with no cap. A Components V2 message holds at most 40 components in total, so a long list makes Discord reject it. Cap the list (e.g. items.slice(0, 10)) or paginate.'
+                'Components are added here for each item of a list with no cap. A Components V2 message holds at most 40 components in total, so a long list makes Discord reject it. Cap the list (e.g. items.slice(0, 10)) or paginate.'
         },
         schema: []
     },
@@ -173,16 +177,16 @@ export default createRule({
         const services = ESLintUtils.getParserServices(context);
         const checker = services.program.getTypeChecker();
 
-        function isContainerAdd(node: TSESTree.CallExpression): boolean {
+        function isComponentAdd(node: TSESTree.CallExpression): boolean {
             const name = methodName(node);
-            if (name === undefined || !CONTAINER_ADD_METHODS.has(name)) return false;
+            if (name === undefined || !COMPONENT_ADD_METHODS.has(name)) return false;
             if (node.callee.type !== AST_NODE_TYPES.MemberExpression) return false;
-            return extendsDjsType(checker, services.getTypeAtLocation(node.callee.object), 'ContainerBuilder');
+            return extendsDjsType(checker, services.getTypeAtLocation(node.callee.object), COMPONENT_HOLDERS);
         }
 
         return {
             CallExpression(node) {
-                if (!isContainerAdd(node)) return;
+                if (!isComponentAdd(node)) return;
 
                 // container.addTextDisplayComponents(...items.map((item) => ...))
                 for (const arg of node.arguments) {

@@ -40,7 +40,22 @@ const LIMITS: readonly TextLimit[] = [
     { builders: new Set(['ModalBuilder']), method: 'setTitle', cap: 45, what: 'A modal title' },
     { builders: new Set(['TextInputBuilder']), method: 'setLabel', cap: 45, what: 'A text input label' },
     { builders: new Set(['TextInputBuilder']), method: 'setPlaceholder', cap: 100, what: 'A text input placeholder' },
-    { builders: new Set(['TextDisplayBuilder']), method: 'setContent', cap: 4000, what: 'A text display' }
+    { builders: new Set(['TextDisplayBuilder']), method: 'setContent', cap: 4000, what: 'A text display' },
+    { builders: new Set(['CollapsibleItemBuilder']), method: 'setLabel', cap: 100, what: 'A collapsible item label' },
+    {
+        builders: new Set(['CollapsibleItemBuilder']),
+        method: 'setDescription',
+        cap: 100,
+        what: 'A collapsible item description'
+    },
+    { builders: new Set(['OverflowMenuGroupBuilder']), method: 'setLabel', cap: 80, what: 'An overflow menu group label' },
+    { builders: new Set(['MenuActionItemBuilder']), method: 'setLabel', cap: 80, what: 'A menu action item label' },
+    {
+        builders: new Set(['MenuActionItemBuilder']),
+        method: 'setDescription',
+        cap: 100,
+        what: 'A menu action item description'
+    }
 ];
 
 interface ObjectFieldLimit {
@@ -90,7 +105,7 @@ export default createRule({
     meta: {
         type: 'problem',
         docs: {
-            description: 'Disallow text that exceeds Discord length limits on embeds, buttons, select menus, modals, and text displays.'
+            description: 'Disallow text that exceeds Discord length limits on embeds, buttons, select menus, modals, collapsibles, overflow menus, and text displays.'
         },
         messages: {
             tooLong:

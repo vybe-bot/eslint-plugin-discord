@@ -210,6 +210,30 @@ ruleTester.run('require-components-v2-flag', rule, {
             import { ChatInputCommandInteraction, ContainerBuilder, MessageFlags } from 'discord.js';
             declare const interaction: ChatInputCommandInteraction;
             interaction.reply({ components: [new ContainerBuilder()], flags: MessageFlags.IsComponentsV2 });
+        `,
+        // a collapsible with the flag
+        dedent`
+            import { TextChannel, CollapsibleBuilder, MessageFlags } from 'discord.js';
+            declare const channel: TextChannel;
+            channel.send({ components: [new CollapsibleBuilder()], flags: MessageFlags.IsComponentsV2 });
+        `,
+        // an overflow menu row with the flag
+        dedent`
+            import { TextChannel, ActionRowBuilder, OverflowMenuBuilder, MessageFlags } from 'discord.js';
+            declare const channel: TextChannel;
+            channel.send({ components: [new ActionRowBuilder<OverflowMenuBuilder>()], flags: MessageFlags.IsComponentsV2 });
+        `,
+        // the catch-all row type names overflow menus without holding one
+        dedent`
+            import { TextChannel, ActionRowBuilder, type MessageActionRowComponentBuilder } from 'discord.js';
+            declare const channel: TextChannel;
+            channel.send({ components: [new ActionRowBuilder<MessageActionRowComponentBuilder>()] });
+        `,
+        // a plain button row
+        dedent`
+            import { TextChannel, ActionRowBuilder, ButtonBuilder } from 'discord.js';
+            declare const channel: TextChannel;
+            channel.send({ components: [new ActionRowBuilder<ButtonBuilder>()] });
         `
     ],
     invalid: [
@@ -417,6 +441,34 @@ ruleTester.run('require-components-v2-flag', rule, {
                 declare const channel: TextChannel;
                 const base = { flags: MessageFlags.SuppressNotifications } as const;
                 channel.send({ flags: MessageFlags.IsComponentsV2, ...base, components: [new ContainerBuilder()] });
+            `,
+            errors: [{ messageId: 'missingFlag' }]
+        },
+        // a collapsible without the flag
+        {
+            code: dedent`
+                import { TextChannel, CollapsibleBuilder } from 'discord.js';
+                declare const channel: TextChannel;
+                channel.send({ components: [new CollapsibleBuilder()] });
+            `,
+            errors: [{ messageId: 'missingFlag' }]
+        },
+        // an overflow menu in an action row without the flag
+        {
+            code: dedent`
+                import { TextChannel, ActionRowBuilder, OverflowMenuBuilder } from 'discord.js';
+                declare const channel: TextChannel;
+                channel.send({ components: [new ActionRowBuilder<OverflowMenuBuilder>()] });
+            `,
+            errors: [{ messageId: 'missingFlag' }]
+        },
+        // buttons next to an overflow menu without the flag
+        {
+            code: dedent`
+                import { TextChannel, ActionRowBuilder, ButtonBuilder, OverflowMenuBuilder } from 'discord.js';
+                declare const channel: TextChannel;
+                const row = new ActionRowBuilder<ButtonBuilder | OverflowMenuBuilder>();
+                channel.send({ components: [row] });
             `,
             errors: [{ messageId: 'missingFlag' }]
         }

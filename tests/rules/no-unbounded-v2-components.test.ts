@@ -66,6 +66,15 @@ ruleTester.run('no-unbounded-v2-components', rule, {
             declare const items: string[];
             const embed = new EmbedBuilder();
             for (const item of items) embed.setDescription(item);
+        `,
+        // a capped list of collapsibles
+        dedent`
+            import { ContainerBuilder } from 'discord.js';
+            declare const items: string[];
+            const container = new ContainerBuilder();
+            for (const item of items.slice(0, 5)) {
+                container.addCollapsibleComponents((c) => c.addItems((i) => i.setLabel(item)));
+            }
         `
     ],
     invalid: [
@@ -108,6 +117,30 @@ ruleTester.run('no-unbounded-v2-components', rule, {
                 const container = new ContainerBuilder();
                 for (let i = 0; i < items.length; i++) {
                     container.addSeparatorComponents((s) => s);
+                }
+            `,
+            errors: [{ messageId: 'unbounded' }]
+        },
+        // an uncapped list of collapsibles
+        {
+            code: dedent`
+                import { ContainerBuilder } from 'discord.js';
+                declare const items: string[];
+                const container = new ContainerBuilder();
+                for (const item of items) {
+                    container.addCollapsibleComponents((c) => c.addItems((i) => i.setLabel(item)));
+                }
+            `,
+            errors: [{ messageId: 'unbounded' }]
+        },
+        // an uncapped list inside a collapsible item
+        {
+            code: dedent`
+                import { CollapsibleItemBuilder } from 'discord.js';
+                declare const lines: string[];
+                const item = new CollapsibleItemBuilder().setLabel('Log');
+                for (const line of lines) {
+                    item.addTextDisplayComponents((t) => t.setContent(line));
                 }
             `,
             errors: [{ messageId: 'unbounded' }]

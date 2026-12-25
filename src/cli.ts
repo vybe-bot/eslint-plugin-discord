@@ -3,6 +3,7 @@ import * as process from 'node:process';
 import ts from 'typescript';
 import { ESLint } from 'eslint';
 import { createSharedProgramConfig } from './index';
+import { VERSION } from './version';
 
 export interface CliOptions {
     projectDir: string;
@@ -65,7 +66,7 @@ Options:
     }
 
     if (version) {
-        console.log('1.2.0');
+        console.log(VERSION);
         return 0;
     }
 
